@@ -27,7 +27,7 @@ Os guias, a ajuda passo a passo e um mapa-múndi básico já vêm prontos. O res
 ## Usar
 
 1. Formate um pendrive em **exFAT**. 32 GB bastam para começar; 128 GB dá folga. Formatar apaga tudo o que há nele.
-2. Baixe o `Farol.zip` em **Releases** e extraia **tudo** para o pendrive.
+2. Baixe o `Farol.zip` em [**Releases**](https://github.com/VictorHOliveira/farol/releases/latest) e extraia **tudo** para o pendrive.
 3. Abra:
    - **Windows:** `Farol.exe`
    - **Mac:** `Abrir no Mac.command`
@@ -59,6 +59,8 @@ go build -o ../Farol.exe .
 
 Ajuda muito bem-vinda, sobretudo de **profissionais de saúde e bombeiros** para revisar os textos em `guias/`. São arquivos `.md` simples. Ao corrigir uma informação, indique a fonte.
 
-## Licenças de terceiros
+## Licença
 
-Em `sistema/licencas/`. Mapas © colaboradores do [OpenStreetMap](https://www.openstreetmap.org/copyright). Mapa-múndi: Natural Earth.
+[MIT](LICENSE), para o código e os guias.
+
+As bibliotecas, fontes e dados de terceiros incluídos mantêm as próprias licenças, em `sistema/licencas/`. Mapas © colaboradores do [OpenStreetMap](https://www.openstreetmap.org/copyright). Mapa-múndi: Natural Earth.

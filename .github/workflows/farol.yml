@@ -29,10 +29,13 @@ jobs:
       - name: Empacotar
         run: |
           mkdir -p /tmp/p/Farol
-          cp -r Farol.exe LEIA-ME.txt "Abrir no Mac.command" abrir-no-linux.sh biblioteca mapas modelos-ia documentos guias sistema codigo-fonte /tmp/p/Farol/
+          cp -r Farol.exe LICENSE LEIA-ME.txt "Abrir no Mac.command" abrir-no-linux.sh biblioteca mapas modelos-ia documentos guias sistema codigo-fonte /tmp/p/Farol/
           cd /tmp/p && zip -qr Farol.zip Farol && sha256sum Farol.zip > Farol.zip.sha256
       - name: Publicar
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" /tmp/p/Farol.zip /tmp/p/Farol.zip.sha256 --repo "$GITHUB_REPOSITORY" --title "Farol $GITHUB_REF_NAME" --generate-notes
+        run: |
+          export GH_REPO="$GITHUB_REPOSITORY"
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "Farol $GITHUB_REF_NAME" --generate-notes
+          gh release upload "$GITHUB_REF_NAME" /tmp/p/Farol.zip /tmp/p/Farol.zip.sha256 --clobber
