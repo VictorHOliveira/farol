@@ -1,0 +1,38 @@
+name: Farol
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+permissions:
+  contents: write
+jobs:
+  montar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - name: Testar
+        working-directory: codigo-fonte
+        run: go vet . && go test ./...
+      - name: Compilar
+        working-directory: codigo-fonte
+        run: |
+          c() { CGO_ENABLED=0 GOOS=$1 GOARCH=$2 go build -trimpath -ldflags="-s -w" -o "$3" .; }
+          c windows amd64 ../Farol.exe
+          c darwin arm64 ../sistema/farol-mac-arm64
+          c darwin amd64 ../sistema/farol-mac-intel
+          c linux amd64 ../sistema/farol-linux
+      - name: Empacotar
+        run: |
+          mkdir -p /tmp/p/Farol
+          cp -r Farol.exe LEIA-ME.txt "Abrir no Mac.command" abrir-no-linux.sh biblioteca mapas modelos-ia documentos guias sistema codigo-fonte /tmp/p/Farol/
+          cd /tmp/p && zip -qr Farol.zip Farol && sha256sum Farol.zip > Farol.zip.sha256
+      - name: Publicar
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" /tmp/p/Farol.zip /tmp/p/Farol.zip.sha256 --repo "$GITHUB_REPOSITORY" --title "Farol $GITHUB_REF_NAME" --generate-notes

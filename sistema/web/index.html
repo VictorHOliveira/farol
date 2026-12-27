@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Farol</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230d2b33'/%3E%3Cpath d='M12 28l2-15h4l2 15zM12 9h8v3h-8z' fill='%23fff'/%3E%3Cpath d='M20 9l10-4v9l-10-2z' fill='%23ffc23d'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="lib/maplibre-gl.css">
+<link rel="stylesheet" href="estilo.css?v=0.3.0">
+<script>try{document.documentElement.dataset.tema=localStorage.tema||(matchMedia('(prefers-color-scheme:dark)').matches?'escuro':'claro')}catch(e){}</script>
+</head>
+<body>
+<header>
+  <a class="marca" href="#/"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 29l2.4-16h5.2L21 29zM11.5 8.5h9V12h-9zM13 5.5h6l1.5 3h-9z" fill="currentColor"/><path d="M21.5 8.5L32 4v13l-10.5-5z" class="feixe"/></svg>Farol</a>
+  <nav aria-label="Principal">
+    <a href="#/guias">Guias</a><a href="#/biblioteca">Biblioteca</a><a href="#/mapas">Mapas</a><a href="#/ia">IA</a><a href="#/casa">Casa</a><a href="#/mais">Mais</a>
+  </nav>
+  <button id="tema" title="Trocar entre claro, escuro e vermelho noturno"></button>
+</header>
+<main id="tela" tabindex="-1"></main>
+<script src="lib/marked.js"></script>
+<script src="lib/pmtiles.js"></script>
+<script src="lib/basemaps.js"></script>
+<script type="module" src="app.js?v=0.3.0"></script>
+</body>
+</html>

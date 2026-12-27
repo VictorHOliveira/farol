@@ -1,0 +1,7 @@
+Incluídos: MapLibre GL JS, PMTiles, Protomaps Basemaps, Marked, fontes Atkinson
+Hyperlegible Next e Noto Sans (licenças nesta pasta). Mapa-múndi: Natural Earth
+(domínio público).
+Baixados por você: Kiwix (GPLv3), llama.cpp (MIT), go-pmtiles (BSD), Qwen3.5
+(Apache 2.0), mapas © colaboradores do OpenStreetMap (ODbL). Cada obra da
+biblioteca tem a própria licença.
+Farol não é ligado ao Project N.O.M.A.D. nem a estes projetos.

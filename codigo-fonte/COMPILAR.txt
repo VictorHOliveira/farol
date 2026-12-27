@@ -1,0 +1,7 @@
+Precisa só do Go 1.22 ou mais novo (https://go.dev). Não baixa dependências.
+
+  go test ./...
+  GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o ../Farol.exe .
+  GOOS=darwin  GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o ../sistema/farol-mac-arm64 .
+  GOOS=darwin  GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o ../sistema/farol-mac-intel .
+  GOOS=linux   GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o ../sistema/farol-linux .

@@ -1,0 +1,49 @@
+FAROL - conhecimento offline no pendrive
+========================================
+
+1. PREPARAR O PENDRIVE (uma vez)
+   - Use pelo menos 32 GB; 128 GB ou mais dá folga. Prefira USB 3 ou SSD externo.
+   - Formate em exFAT. FAT32 não aceita arquivos acima de 4 GB.
+     Formatar apaga tudo que há no pendrive.
+   - Extraia este .zip INTEIRO para o pendrive.
+
+2. ABRIR
+   Windows: dois cliques em Farol.exe
+            Se aparecer "O Windows protegeu o computador": Mais informações >
+            Executar assim mesmo. O aviso surge porque o programa não tem
+            assinatura digital paga. O código está em "codigo-fonte".
+   Mac:     dois cliques em "Abrir no Mac.command"
+            Se o Mac bloquear: Ajustes do Sistema > Privacidade e Segurança >
+            Abrir Mesmo Assim.
+   Linux:   no terminal, dentro da pasta: sh abrir-no-linux.sh
+
+   O navegador abre em http://localhost:8420. Deixe a janela preta aberta.
+   Para sair, feche a janela e só então ejete o pendrive.
+
+3. BAIXAR O CONTEÚDO (com internet)
+   Abra a página "Baixar", marque o que quer e aguarde.
+   Os guias e o mapa-múndi básico já vêm prontos.
+   Para usar também em outros sistemas (Windows, Mac, Linux), marque-os em
+   "Funcionar em outros computadores" enquanto tem internet.
+
+4. TESTE ANTES DE PRECISAR
+   Desligue a internet e abra tudo uma vez: obra, mapa e IA.
+   Em Mais > Pendrive, confira os arquivos e faça uma segunda cópia.
+   Pendrive falha sem aviso.
+
+5. SUAS COISAS
+   guias/        seus textos em .md aparecem em "Guias"
+   documentos/   PDFs e manuais aparecem em "Biblioteca"
+   biblioteca/   arquivos .zim (Kiwix)
+   mapas/        arquivos .pmtiles
+   modelos-ia/   arquivos .gguf
+   dados/        configurações, ficha da família, kit, mural, pontos e motores
+                 (sem cifra: quem tiver o pendrive na mão consegue ler)
+
+6. SE ALGO FALHAR
+   - A IA não abre no Windows: instale o "Microsoft Visual C++ Redistributable"
+     x64. Alguns computadores não têm. Guarde uma cópia do instalador aqui.
+   - Mensagens de erro ficam em dados/logs.
+   - A IA erra. Em saúde e eletricidade, confira no guia ou na biblioteca.
+
+Os guias não substituem médico, eletricista nem curso de primeiros socorros.

@@ -1,0 +1,16 @@
+# programas compilados: saem na página Releases
+/Farol.exe
+/sistema/farol-*
+# conteúdo e dados pessoais: nunca vão para o repositório
+/dados/
+/biblioteca/*
+/mapas/*
+/modelos-ia/*
+/documentos/*
+!/biblioteca/LEIA-ME.txt
+!/mapas/LEIA-ME.txt
+!/modelos-ia/LEIA-ME.txt
+!/documentos/LEIA-ME.txt
+*.parcial
+*.tmp
+*.zip
