@@ -21,8 +21,8 @@ jobs:
       - name: Compilar
         working-directory: codigo-fonte
         run: |
-          c() { CGO_ENABLED=0 GOOS=$1 GOARCH=$2 go build -trimpath -ldflags="-s -w" -o "$3" .; }
-          c windows amd64 ../Farol.exe
+          c() { CGO_ENABLED=0 GOOS=$1 GOARCH=$2 go build -trimpath -ldflags="-s -w ${4:-}" -o "$3" .; }
+          c windows amd64 ../Farol.exe "-H windowsgui"
           c darwin arm64 ../sistema/farol-mac-arm64
           c darwin amd64 ../sistema/farol-mac-intel
           c linux amd64 ../sistema/farol-linux

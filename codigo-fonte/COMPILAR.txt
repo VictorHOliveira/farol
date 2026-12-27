@@ -1,7 +1,13 @@
 Precisa só do Go 1.22 ou mais novo (https://go.dev). Não baixa dependências.
 
   go test ./...
-  GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o ../Farol.exe .
+  GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w -H windowsgui" -o ../Farol.exe .
   GOOS=darwin  GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o ../sistema/farol-mac-arm64 .
   GOOS=darwin  GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o ../sistema/farol-mac-intel .
   GOOS=linux   GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o ../sistema/farol-linux .
+
+No Windows, "-H windowsgui" esconde a janela preta. Sem isso ela aparece, o que
+ajuda a procurar defeitos.
+
+O ícone vem de recurso_windows_amd64.syso, já incluído. Para refazer:
+  x86_64-w64-mingw32-windres --preprocessor=gcc --preprocessor-arg=-E --preprocessor-arg=-xc --preprocessor-arg=-DRC_INVOKED farol.rc -O coff -o recurso_windows_amd64.syso

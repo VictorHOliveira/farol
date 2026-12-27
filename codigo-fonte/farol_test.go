@@ -374,3 +374,17 @@ func TestConferirECopiar(t *testing.T) {
 		t.Error("não viu o arquivo corrompido", x)
 	}
 }
+
+func TestJaAberto(t *testing.T) {
+	a := appTeste(t)
+	s := httptest.NewServer(a.rotas())
+	defer s.Close()
+	var p int
+	fmt.Sscanf(s.URL, "http://127.0.0.1:%d", &p)
+	if g := jaAberto(a.base, p); g != p {
+		t.Error("não achou o Farol aberto", g)
+	}
+	if g := jaAberto(a.base+"x", p); g != 0 {
+		t.Error("confundiu com o Farol de outra pasta", g)
+	}
+}

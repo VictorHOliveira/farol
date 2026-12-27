@@ -29,7 +29,7 @@ Os guias, a ajuda passo a passo e um mapa-múndi básico já vêm prontos. O res
 1. Formate um pendrive em **exFAT**. 32 GB bastam para começar; 128 GB dá folga. Formatar apaga tudo o que há nele.
 2. Baixe o `Farol.zip` em [**Releases**](https://github.com/VictorHOliveira/farol/releases/latest) e extraia **tudo** para o pendrive.
 3. Abra:
-   - **Windows:** `Farol.exe`
+   - **Windows:** `Farol.exe`. Ele fica num ícone perto do relógio, com **Abrir** e **Encerrar**
    - **Mac:** `Abrir no Mac.command`
    - **Linux:** `sh abrir-no-linux.sh`
 
@@ -52,7 +52,7 @@ Precisa só do [Go](https://go.dev) 1.22 ou mais novo. Não há dependências ex
 ```sh
 cd codigo-fonte
 go test ./...
-go build -o ../Farol.exe .
+go build -ldflags="-H windowsgui" -o ../Farol.exe .
 ```
 
 ## Contribuir

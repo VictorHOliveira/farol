@@ -718,7 +718,9 @@ func rodar(ctx context.Context, exe string, args ...string) (string, error) {
 	if runtime.GOOS != "windows" {
 		_ = os.Chmod(exe, 0o755)
 	}
-	b, err := exec.CommandContext(ctx, exe, args...).CombinedOutput()
+	c := exec.CommandContext(ctx, exe, args...)
+	semJanela(c)
+	b, err := c.CombinedOutput()
 	s := string(b)
 	if err != nil {
 		if ctx.Err() != nil {

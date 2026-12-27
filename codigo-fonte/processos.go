@@ -75,10 +75,12 @@ func (p *Processo) iniciar(exe, log string, args []string, porta int, teste stri
 	if runtime.GOOS == "linux" {
 		c.Env = append(c.Env, "LD_LIBRARY_PATH="+filepath.Dir(exe))
 	}
+	semJanela(c)
 	if err := c.Start(); err != nil {
 		f.Close()
 		return p.falhou("não consegui iniciar " + filepath.Base(exe) + ": " + err.Error())
 	}
+	prenderFilho(c.Process.Pid)
 	fim := make(chan struct{})
 	p.mu.Lock()
 	p.cmd, p.fim, p.porta, p.estado, p.erro = c, fim, porta, "ligando", ""

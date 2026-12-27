@@ -1,5 +1,5 @@
-import fazCasa from './casa.js?v=0.3.0';
-import fazAgora from './socorro.js?v=0.3.0';
+import fazCasa from './casa.js?v=0.4.0';
+import fazAgora from './socorro.js?v=0.4.0';
 const $ = (s, r = document) => r.querySelector(s);
 const tela = $('#tela');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -63,6 +63,14 @@ addEventListener('hashchange', ir);
 const repetir = (f, ms) => { const t = setInterval(f, ms); limpeza.push(() => clearInterval(t)) };
 const formBusca = (v = '') => `<form class="busca" role="search"><input type="search" name="q" value="${esc(v)}" placeholder="Buscar nos guias e obras" aria-label="Buscar"><button class="bt">Buscar</button></form>`;
 const ligarBusca = () => $('.busca').onsubmit = e => { e.preventDefault(); const q = e.target.q.value.trim(); if (q) location.hash = '#/busca?q=' + encodeURIComponent(q) };
+
+// ---------- encerrar ----------
+async function reiniciar() {
+  try { await api('/api/encerrar', { reiniciar: true }) } catch (e) { return alert(e.message) }
+  tela.innerHTML = '<h1>Reiniciando…</h1><p class="sub">Leva alguns segundos.</p>';
+  for (let i = 0; i < 40; i++) { await new Promise(r => setTimeout(r, i ? 700 : 2500)); try { await api('/api/vivo'); return location.reload() } catch {} }
+  tela.innerHTML = '<h1>O Farol não voltou</h1><p class="sub">Abra o programa de novo no pendrive.</p>';
+}
 
 // ---------- início ----------
 async function inicio(viva) {
@@ -357,7 +365,7 @@ async function baixar(viva) {
    <h2>Usar no celular</h2><p class="sub">Com isto ligado, celulares no mesmo Wi-Fi abrem o Farol que está rodando aqui. Ligue só em rede de confiança e crie uma <a href="#/senha">senha</a>.</p>
    <label class="item" style="display:flex;padding-left:0"><input type="checkbox" id="rede" ${e.config.rede ? 'checked' : ''}> Permitir acesso pelo Wi-Fi</label><p id="redemsg" class="meta">${e.enderecos.length ? 'No celular, abra ' + e.enderecos.map(x => `<b>${esc(x)}</b>`).join(' ou ') : ''}</p>
    <div class="rodape"><span id="soma">Nada selecionado</span><button class="bt" id="vai" disabled>Baixar</button></div>`;
-  $('#rede').onchange = async x => { try { await api('/api/config', { rede: x.target.checked }); $('#redemsg').textContent = 'Salvo. Feche e abra o Farol para valer.' } catch (er) { $('#redemsg').textContent = er.message } };
+  $('#rede').onchange = async x => { try { await api('/api/config', { rede: x.target.checked }); $('#redemsg').innerHTML = 'Salvo. Vale depois de reiniciar. <button class="tira" id="reinicia">Reiniciar agora</button>'; $('#reinicia').onclick = y => { y.target.disabled = true; reiniciar() } } catch (er) { $('#redemsg').textContent = er.message } };
   let itens = [];
   const marcados = () => [...tela.querySelectorAll('input[data-id]:checked')].map(i => i.dataset.id);
   const contar = () => {

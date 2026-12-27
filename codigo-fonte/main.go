@@ -25,7 +25,7 @@ import (
 	"time"
 )
 
-const versao = "0.3.0"
+const versao = "0.4.0"
 
 type Config struct {
 	Rede   bool   `json:"rede"`            // aceita acessos de outros aparelhos do Wi-Fi
@@ -45,6 +45,8 @@ type App struct {
 	cat     *Catalogo
 	pontoMu sync.Mutex
 	porta1  Portaria
+	// encerrar fecha tudo em ordem; com true, abre de novo em seguida
+	encerrar func(reiniciar bool)
 }
 
 func (a *App) caminho(p ...string) string {
@@ -84,6 +86,7 @@ func novoApp(base string) (*App, error) {
 	if b, err := os.ReadFile(a.caminho("dados", "config.json")); err == nil {
 		_ = json.Unmarshal(b, &a.cfg)
 	}
+	a.encerrar = func(bool) {}
 	a.porta1.passes = map[string]time.Time{}
 	a.kiwix = &Processo{nome: "kiwix"}
 	a.llama = &Processo{nome: "ia"}
@@ -159,6 +162,33 @@ func ipsLocais() []string {
 	return r
 }
 
+// jaAberto procura outro Farol desta mesma pasta e devolve a porta dele.
+func jaAberto(base string, porta int) int {
+	cli := http.Client{Timeout: 400 * time.Millisecond, Transport: &http.Transport{Proxy: nil}}
+	achou := make(chan int, 4)
+	for i := 0; i < 4; i++ {
+		go func(p int) {
+			r, err := cli.Get(fmt.Sprintf("http://127.0.0.1:%d/api/vivo", p))
+			if err == nil {
+				defer r.Body.Close()
+				var v struct{ Base string }
+				if json.NewDecoder(io.LimitReader(r.Body, 4096)).Decode(&v) == nil && v.Base == base {
+					achou <- p
+					return
+				}
+			}
+			achou <- 0
+		}(porta + i)
+	}
+	r := 0
+	for i := 0; i < 4; i++ {
+		if p := <-achou; p != 0 {
+			r = p
+		}
+	}
+	return r
+}
+
 func abrirNavegador(u string) {
 	var c *exec.Cmd
 	switch runtime.GOOS {
@@ -175,18 +205,30 @@ func abrirNavegador(u string) {
 func main() {
 	base := flag.String("base", "", "pasta do Farol (padrão: onde o programa está)")
 	semNav := flag.Bool("sem-navegador", false, "não abrir o navegador")
+	reinicio := flag.Bool("reinicio", false, "uso interno")
 	porta := flag.Int("porta", 8420, "porta preferida")
 	flag.Parse()
 
 	falhar := func(err error) {
 		fmt.Println("\n  ERRO:", err)
-		fmt.Println("\n  Aperte Enter para fechar.")
-		_, _ = fmt.Scanln()
+		avisarErro(err.Error())
 		os.Exit(1)
 	}
 	b, err := acharBase(*base)
 	if err != nil {
 		falhar(err)
+	}
+	if *reinicio { // espera a versão anterior sair
+		for i := 0; i < 60 && jaAberto(b, *porta) != 0; i++ {
+			time.Sleep(200 * time.Millisecond)
+		}
+	} else if p := jaAberto(b, *porta); p != 0 { // clicou duas vezes: só mostra
+		fmt.Println("  O Farol já está aberto.")
+		if !*semNav {
+			abrirNavegador(fmt.Sprintf("http://localhost:%d", p))
+			time.Sleep(time.Second)
+		}
+		return
 	}
 	a, err := novoApp(b)
 	if err != nil {
@@ -205,26 +247,39 @@ func main() {
 			fmt.Printf("  No celular (mesmo Wi-Fi): http://%s:%d\n", ip, p)
 		}
 	}
-	fmt.Print("\n  Deixe esta janela aberta enquanto usa.\n  Para sair: feche esta janela (ou Ctrl+C) e só depois retire o pendrive.\n\n")
+	fmt.Print("\n  Deixe esta janela aberta enquanto usa.\n  Para sair: no Farol, Mais > Encerrar (ou Ctrl+C aqui). Só depois retire o pendrive.\n\n")
 
 	srv := &http.Server{Handler: a.rotas(), ReadHeaderTimeout: 10 * time.Second}
 	go a.ligarKiwix()
 	if !*semNav {
 		go func() { time.Sleep(400 * time.Millisecond); abrirNavegador(link) }()
 	}
+	tirarIcone := mostrarIcone(func() { abrirNavegador(link) }, func() { a.encerrar(false) })
+	var umaVez sync.Once
+	a.encerrar = func(reiniciar bool) {
+		umaVez.Do(func() {
+			fmt.Println("  Encerrando...")
+			tirarIcone()
+			a.fila.pararTudo()
+			a.kiwix.parar()
+			a.llama.parar()
+			ctx, c := context.WithTimeout(context.Background(), 2*time.Second)
+			_ = srv.Shutdown(ctx)
+			c()
+			_ = srv.Close()
+			if reiniciar {
+				if exe, err := os.Executable(); err == nil {
+					n := exec.Command(exe, "--base", a.base, "--porta", fmt.Sprint(*porta), "--sem-navegador", "--reinicio")
+					n.Stdout, n.Stderr = os.Stdout, os.Stderr
+					_ = n.Start()
+				}
+			}
+			os.Exit(0)
+		})
+	}
 	sinal := make(chan os.Signal, 1)
 	signal.Notify(sinal, os.Interrupt, syscall.SIGTERM)
-	go func() {
-		<-sinal
-		fmt.Println("  Encerrando...")
-		a.fila.pararTudo()
-		a.kiwix.parar()
-		a.llama.parar()
-		ctx, c := context.WithTimeout(context.Background(), 2*time.Second)
-		defer c()
-		_ = srv.Shutdown(ctx)
-		os.Exit(0)
-	}()
+	go func() { <-sinal; a.encerrar(false) }()
 	if err := srv.Serve(l); err != nil && err != http.ErrServerClosed {
 		falhar(err)
 	}
@@ -381,6 +436,19 @@ func (a *App) rotas() http.Handler {
 			a.llama.parar()
 		}
 		responder(w, true)
+	})
+	ler("/api/vivo", func(w http.ResponseWriter, r *http.Request) {
+		if !ehLocal(r) {
+			erroHTTP(w, 403, "só neste computador")
+			return
+		}
+		responder(w, map[string]string{"base": a.base})
+	})
+	mudar("/api/encerrar", true, func(w http.ResponseWriter, r *http.Request) {
+		var q struct{ Reiniciar bool }
+		_ = json.NewDecoder(r.Body).Decode(&q)
+		responder(w, true)
+		go func() { time.Sleep(300 * time.Millisecond); a.encerrar(q.Reiniciar) }()
 	})
 	mudar("/api/entrar", false, a.apiEntrar)
 	mudar("/api/senha", true, a.apiSenha)

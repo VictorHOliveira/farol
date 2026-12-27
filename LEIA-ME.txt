@@ -17,8 +17,12 @@ FAROL - conhecimento offline no pendrive
             Abrir Mesmo Assim.
    Linux:   no terminal, dentro da pasta: sh abrir-no-linux.sh
 
-   O navegador abre em http://localhost:8420. Deixe a janela preta aberta.
-   Para sair, feche a janela e só então ejete o pendrive.
+   O navegador abre em http://localhost:8420. No Windows, o
+   Farol fica num ícone perto do relógio (pode estar na setinha ^).
+   No Mac e no Linux, deixe a janela do terminal aberta.
+
+   PARA SAIR: clique no ícone e escolha Encerrar, ou abra no Farol a página
+   Mais > Encerrar. Só depois ejete o pendrive.
 
 3. BAIXAR O CONTEÚDO (com internet)
    Abra a página "Baixar", marque o que quer e aguarde.
